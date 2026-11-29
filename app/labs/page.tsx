@@ -29,6 +29,24 @@ export default function Labs() {
             Ruoer Xu GitHub CS 5610-02
           </a>
         </li>
+        <li>
+          <a
+          href="https://github.com/ruoerxu/webdev-server"
+          id="wd-github-server"
+          target="_blank"
+          rel="noreferrer">
+            Ruoer Xu GitHub Node.js Server
+          </a>
+        </li>
+        <li>
+          <a
+          href="https://webdev-server-udmu.onrender.com"
+          id="wd-render-server"
+          target="_blank"
+          rel="noreferrer">
+            Ruoer Xu Render Server
+          </a>
+        </li>
       </ul>
     </div>
   );
