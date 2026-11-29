@@ -8,6 +8,7 @@ import Breadcrumb from "./Breadcrumb";
 import { useCoursesStore } from "../../store/coursesStore";
 import { useEnrollmentsStore } from "../../store/enrollmentsStore";
 import { useAccountContext } from "../../account/AccountContext";
+import * as enrollmentsClient from "../../enrollments/client";
 
 export default function CoursesLayout({
   children,
@@ -23,7 +24,20 @@ export default function CoursesLayout({
   const router = useRouter();
   const { currentUser } = useAccountContext();
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
+  const [enrollmentsLoaded, setEnrollmentsLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    const load = async () => {
+      setEnrollments(await enrollmentsClient.findEnrollmentsForUser(currentUser._id));
+      setEnrollmentsLoaded(true);
+    };
+    load();
+  }, [currentUser, setEnrollments]);
+
   const isBlocked =
+    enrollmentsLoaded &&
     !!currentUser &&
     !enrollments.some(
       (e) => e.user === currentUser._id && e.course === courseId,

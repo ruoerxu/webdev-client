@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import * as client from "../../../client";
 import {
   useAssignmentsStore,
   type Assignment,
@@ -34,13 +35,34 @@ export default function AssignmentEditor() {
       },
   );
 
+  useEffect(() => {
+    if (isNew) return;
+    const load = async () => {
+      const assignments: Assignment[] = await client.findAssignmentsForCourse(courseId);
+      const found = assignments.find((a) => a._id === assignmentId);
+      if (found) setAssignment(found);
+    };
+    load();
+  }, [courseId, assignmentId, isNew]);
+
   const goBack = () => router.push(`/courses/${courseId}/assignments`);
 
-  const save = () => {
+  const onAddAssignment = async () => {
+    const { _id, ...draft } = assignment;
+    const created = await client.createAssignmentForCourse(courseId, draft);
+    addAssignment(created);
+  };
+
+  const onUpdateAssignment = async (assignment: Assignment) => {
+    const saved = await client.updateAssignment(assignment);
+    updateAssignment(saved);
+  };
+
+  const save = async () => {
     if (isNew) {
-      addAssignment({ ...assignment, course: courseId });
+      await onAddAssignment();
     } else {
-      updateAssignment({ ...assignment, course: courseId });
+      await onUpdateAssignment({ ...assignment, course: courseId });
     }
     goBack();
   };
